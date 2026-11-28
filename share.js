@@ -72,6 +72,10 @@ export async function decodePayload(payload) {
       places,
       // One save shared on its own, not a whole category.
       single: json.s === 1,
+      // Who sent it, as they named themselves, and what they wrote with it:
+      // trimmed and capped as the app caps them (40 and 280 characters).
+      from: str(json.f).trim().slice(0, 40),
+      message: str(json.o).trim().slice(0, 280),
     };
   } catch {
     // Cut short, re-encoded by a chat app, or not a TuckMe link at all.
@@ -284,8 +288,20 @@ function openInTuck(doc, payload) {
   });
 }
 
+/** "Shared with you by Priya", or without a name when the link has none. */
+function sharedBy(list, tail = '') {
+  return list.from ? `Shared with you by ${list.from}` : `Shared with you${tail}`;
+}
+
+/** What the sender wrote with the link, in quotes, or nothing. */
+function said(doc, list) {
+  return list.message
+    ? el(doc, 'p', { text: `\u201C${list.message}\u201D`, cls: 'said' })
+    : null;
+}
+
 /** One save shared on its own: the save in its pocket, then where to open it. */
-function renderOne(p, doc, { payload }) {
+function renderOne(p, doc, { payload, list }) {
   const href = safeHref(p.url);
   const title = p.title || siteName(p.url) || 'A save';
   const where = p.address || p.userLocation;
@@ -294,9 +310,10 @@ function renderOne(p, doc, { payload }) {
     header(doc),
     pocket(doc, p, site || 'Saved'),
     el(doc, 'div', { cls: 'one-text' },
-      el(doc, 'p', { text: 'Shared with you from TuckMe', cls: 'kicker' }),
+      el(doc, 'p', { text: sharedBy(list, ' from TuckMe'), cls: 'kicker' }),
       el(doc, 'h1', { text: title }),
-      where ? el(doc, 'p', { text: where, cls: 'where' }) : el(doc, 'p', { text: site, cls: 'where' })),
+      where ? el(doc, 'p', { text: where, cls: 'where' }) : el(doc, 'p', { text: site, cls: 'where' }),
+      ...[said(doc, list)].filter(Boolean)),
     el(doc, 'div', { cls: 'buttons' },
       openInTuck(doc, payload),
       href
@@ -319,7 +336,7 @@ function renderOne(p, doc, { payload }) {
  */
 export function render(list, doc, { payload, isIphone }) {
   if (list.single && list.places.length) {
-    renderOne(list.places[0], doc, { payload, isIphone });
+    renderOne(list.places[0], doc, { payload, isIphone, list });
     return;
   }
   const root = doc.getElementById('app');
@@ -329,8 +346,10 @@ export function render(list, doc, { payload, isIphone }) {
     attrs: { style: `background:${PALETTE[Math.abs(list.colorIndex) % PALETTE.length]}` },
   },
   header(doc),
+  ...(list.from ? [el(doc, 'p', { text: sharedBy(list), cls: 'kicker' })] : []),
   el(doc, 'h1', { text: list.name }),
-  el(doc, 'p', { text: `${n} ${n === 1 ? 'place' : 'places'} shared with you`, cls: 'count' }));
+  el(doc, 'p', { text: `${n} ${n === 1 ? 'place' : 'places'} shared with you`, cls: 'count' }),
+  ...[said(doc, list)].filter(Boolean));
 
   const rows = list.places.map((p) => {
     const href = safeHref(p.url);

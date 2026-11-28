@@ -264,3 +264,58 @@ test('a picture address is used only if it is https', () => {
     assert.equal(imageHref(bad), null, String(bad).slice(0, 24));
   }
 });
+
+/** A payload as the app writes one: zlib, base64url without padding. */
+async function payloadOf(json) {
+  const { deflateSync } = await import('node:zlib');
+  return deflateSync(Buffer.from(JSON.stringify(json)))
+    .toString('base64url')
+    .replace(/=+$/, '');
+}
+
+test("who sent it and what they wrote are read, trimmed and capped as the app caps them", async () => {
+  const list = await decodePayload(await payloadOf({
+    v: 1, n: 'Italy', c: 3, f: '  Priya  ', o: 'x'.repeat(400),
+    p: [{ t: 'Trevi', u: 'https://a.com/t' }],
+  }));
+  assert.equal(list.from, 'Priya');
+  assert.equal(list.message.length, 280);
+  const none = await decodePayload(await payloadOf({ v: 1, n: 'Italy', c: 3, p: [{ t: 'Trevi', u: 'https://a.com/t' }] }));
+  assert.equal(none.from, '');
+  assert.equal(none.message, '');
+});
+
+test('a list says who shared it and shows what they wrote', () => {
+  const doc = fakeDocument();
+  render({
+    name: 'Italy', colorIndex: 0, from: 'Priya', message: 'Trevi before 8!',
+    places: [{ title: 'a', url: 'https://a.com', address: '' }],
+  }, doc, { payload: 'p' });
+  const texts = doc.created.map((e) => e.textContent);
+  assert.ok(texts.includes('Shared with you by Priya'));
+  assert.ok(texts.includes('“Trevi before 8!”'));
+});
+
+test('one save says who shared it too; without a name it reads as before', () => {
+  const place = { title: 'Ramen', url: 'https://a.com/r', address: '' };
+  const doc = fakeDocument();
+  render({ name: 'Shared', colorIndex: 0, single: true, from: 'Priya', message: '', places: [place] }, doc, { payload: 'p' });
+  let texts = doc.created.map((e) => e.textContent);
+  assert.ok(texts.includes('Shared with you by Priya'));
+  assert.ok(!doc.created.some((e) => e.className === 'said'), 'no message, no quote');
+
+  const plain = fakeDocument();
+  render({ name: 'Shared', colorIndex: 0, single: true, from: '', message: '', places: [place] }, plain, { payload: 'p' });
+  texts = plain.created.map((e) => e.textContent);
+  assert.ok(texts.includes('Shared with you from TuckMe'));
+});
+
+test("a sender's name with markup in it is shown as text", () => {
+  const doc = fakeDocument();
+  render({
+    name: 'x', colorIndex: 0, from: '<img src=x onerror=alert(1)>', message: '<b>hi</b>',
+    places: [{ title: 'a', url: 'https://a.com', address: '' }],
+  }, doc, { payload: 'p' });
+  assert.ok(doc.created.some((e) => e.textContent === 'Shared with you by <img src=x onerror=alert(1)>'));
+  assert.ok(!doc.created.some((e) => e.tagName === 'B'));
+});

@@ -89,6 +89,8 @@ main:has(.one) { max-width: none; padding-bottom: 0; background: var(--butter); 
 .band h1 { margin-left: -0.05em; }
 .band.broken { background: var(--butter); }
 .count { margin: 8px 0 0; font-size: 16px; }
+/* What the sender wrote with the link. */
+.said { margin: 14px 0 0; padding: 10px 14px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.7); font-size: 16px; line-height: 1.4; font-style: italic; overflow-wrap: anywhere; }
 /* minmax(0, 1fr): a row is never wider than the screen, however long its
    one-line detail (a grid column otherwise grows to fit it). */
 .list { list-style: none; margin: 18px 0 0; padding: 0 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
