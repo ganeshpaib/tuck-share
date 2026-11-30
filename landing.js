@@ -215,4 +215,15 @@
     }
     contacts.forEach(function (c) { c.addEventListener('click', function () { showNote(); }); });
   }
+
+  // The footer's logo: its T drops into the pocket the first time the footer
+  // comes into view.
+  var footIco = root.querySelector('.foot-ico');
+  if (footIco && root.classList.contains('js-reveal')) {
+    new IntersectionObserver(function (entries, obs) {
+      if (!entries[0].isIntersecting) return;
+      footIco.classList.add('seen');
+      obs.disconnect();
+    }, { threshold: 0.1 }).observe(root.querySelector('.foot'));
+  }
 })();

@@ -964,3 +964,11 @@ a.store-btn:active { transform: scale(0.97); }
 /* Privacy and Terms in the footer, the pages the stores link to. */
 .foot-legal { font-size: 14px; font-weight: 600; color: var(--muted); }
 .foot-legal a { color: inherit; }
+
+/* The footer's logo drops in when the footer scrolls into view (landing.js),
+   not on load, where no one would see it. */
+.foot .mark-ico { width: 28px; height: 28px; }
+.js-reveal .foot-ico .mark-t, .js-reveal .foot-ico .mark-front { animation: none; }
+.js-reveal .foot-ico:not(.seen) .mark-t { transform: translateY(-640px); }
+.js-reveal .foot-ico.seen .mark-t { animation: mark-drop 700ms 150ms var(--ease-out) backwards; }
+.js-reveal .foot-ico.seen .mark-front { animation: mark-squish 420ms 660ms ease-out; }
