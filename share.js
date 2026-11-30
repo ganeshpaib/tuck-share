@@ -410,23 +410,40 @@ export function renderHome(doc) {
       el(doc, 'p', { text: 'Coming soon', cls: 'soon-pocket' })));
 }
 
-// In the browser: read the link and draw the page.
+/** The landing page's own sections: "Get the app" and "See how it works" jump to them. */
+export const SECTIONS = ['get', 'how'];
+
+/**
+ * Which page a visit shows: anything after "#" is a shared list, except the
+ * landing page's own sections. index.html's head applies the same rule.
+ */
+export function pageFor(hash) {
+  const id = (hash || '').replace(/^#/, '');
+  return id && !SECTIONS.includes(id) ? 'share' : 'landing';
+}
+
+// In the browser: a shared list draws its page; without one, the landing page
+// in index.html shows as it is.
 if (typeof window !== 'undefined' && window.document) {
   const doc = window.document;
-  const payload = window.location.hash.slice(1);
+  const page = pageFor(window.location.hash);
   const isIphone = /iPhone|iPad|iPod/.test(window.navigator.userAgent);
   // Pasting a shared link into a tab already on the page only changes the hash.
-  window.addEventListener('hashchange', () => window.location.reload());
-  if (!payload) {
-    doc.title = 'TuckMe · Tuck it away. Find it when it counts.';
-    renderHome(doc);
-  } else decodePayload(payload).then((list) => {
-    if (list) {
-      const one = list.single ? list.places[0] : null;
-      doc.title = `${one ? one.title || siteName(one.url) || 'A save' : list.name} · TuckMe`;
-      render(list, doc, { payload, isIphone });
-    } else {
-      renderBroken(doc, { isIphone });
-    }
+  // Jumping to a section of the landing page changes it too, and stays put.
+  window.addEventListener('hashchange', () => {
+    if (page === 'share' || pageFor(window.location.hash) === 'share') window.location.reload();
   });
+  if (page === 'share') {
+    const payload = window.location.hash.slice(1);
+    decodePayload(payload).then((list) => {
+      if (list) {
+        const one = list.single ? list.places[0] : null;
+        doc.title = `${one ? one.title || siteName(one.url) || 'A save' : list.name} · TuckMe`;
+        render(list, doc, { payload, isIphone });
+      } else {
+        doc.title = 'Shared with you · TuckMe';
+        renderBroken(doc, { isIphone });
+      }
+    });
+  }
 }

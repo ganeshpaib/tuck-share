@@ -8,11 +8,17 @@ The page that opens when someone shares a category from the **TuckMe** app
   any server, so GitHub never sees what was shared. This repo stores no saves.
 - **Open in TuckMe** opens `tuck://share#<list>` in the app, where the places can
   be kept.
-- With nothing after `#`, tuckme.app shows a "Coming soon" holding page: the
-  icon's T tucks into its pocket and peeks out now and then, under the tagline.
-  The app isn't out yet, so no page links to a download; shared lists say
-  "TuckMe is coming soon" next to **Open in TuckMe**. The full landing page is
-  being built on the `landing` branch.
+- With nothing after `#` (or `#get`, `#how`, its own sections: `SECTIONS` and
+  `pageFor` in `share.js`, the same rule inline in `index.html`'s head),
+  tuckme.app shows the landing page: `index.html`'s `#landing`, styled by
+  `landing.css` and animated by `landing.js` (the phone playing through
+  TuckMe, the How it works rows, the feature tabs, the logo's T dropping into
+  its pocket, and Contact us showing the address with a Copy button). Each view
+  loads only its own stylesheet (`share.css` or `landing.css`), since they
+  share class names. The apps aren't out yet, so the App Store and Google Play
+  buttons say "Coming soon" and link nowhere, and Instagram is greyed out:
+  make them links when the store pages and the account exist. Shared lists
+  say "TuckMe is coming soon" next to **Open in TuckMe**.
 - `privacy/index.html` is the privacy policy at https://tuckme.app/privacy/
   (the URL the app stores ask for). Keep it true to the app: update it, and
   its date, before shipping anything that sends or looks up something new.

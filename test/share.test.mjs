@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { decodePayload, safeHref, thumbSrc, imageHref, siteName, youTubeId, brandIcon, siteIcon, render, renderHome, renderBroken } from '../share.js';
+import { decodePayload, safeHref, thumbSrc, imageHref, siteName, youTubeId, brandIcon, siteIcon, render, renderHome, renderBroken, pageFor } from '../share.js';
 
 const fixture = JSON.parse(
   readFileSync(new URL('./fixture.json', import.meta.url), 'utf8'),
@@ -318,4 +318,13 @@ test("a sender's name with markup in it is shown as text", () => {
   }, doc, { payload: 'p' });
   assert.ok(doc.created.some((e) => e.textContent === 'Shared with you by <img src=x onerror=alert(1)>'));
   assert.ok(!doc.created.some((e) => e.tagName === 'B'));
+});
+
+test('the landing page shows without a list, and for its own sections', () => {
+  assert.equal(pageFor(''), 'landing');
+  assert.equal(pageFor('#'), 'landing');
+  assert.equal(pageFor('#get'), 'landing');
+  assert.equal(pageFor('#how'), 'landing');
+  assert.equal(pageFor('#eJyrVkrOz0lNSS1SslIqSy0qzszPU7JSMtQzUKoFAG5yB+M'), 'share');
+  assert.equal(pageFor('#getaway'), 'share');
 });
