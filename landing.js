@@ -189,7 +189,8 @@
     copy.className = 'toast-btn';
     copy.textContent = 'Copy';
     note.append(line, copy);
-    document.body.appendChild(note);
+    // Inside the landing page, whose colours and motion curve it uses.
+    root.appendChild(note);
     var hideNote = null;
     function showNote() {
       copy.textContent = 'Copy';
