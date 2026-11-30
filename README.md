@@ -16,8 +16,8 @@ The page that opens when someone shares a category from the **TuckMe** app
   its pocket, and Contact us showing the address with a Copy button). Each view
   loads only its own stylesheet (`share.css` or `landing.css`), since they
   share class names. The apps aren't out yet, so the App Store and Google Play
-  buttons say "Coming soon" and link nowhere, and Instagram is greyed out:
-  make them links when the store pages and the account exist. Shared lists
+  buttons say "Coming soon" and link nowhere: make them links when the store
+  pages exist. Instagram (top bar and footer) links to @tuckme.app. Shared lists
   say "TuckMe is coming soon" next to **Open in TuckMe**.
 - `privacy/index.html` is the privacy policy at https://tuckme.app/privacy/
   (the URL the app stores ask for). Keep it true to the app: update it, and
